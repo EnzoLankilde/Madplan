@@ -36,8 +36,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 header.top{padding-block:20px 8px}
 h1{font-family:var(--display);font-weight:700;font-size:1.75rem;line-height:1.15;margin:0;letter-spacing:-.01em}
 .sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
-nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);margin:0 -16px}
-nav.tabs button{font:600 .95rem var(--display);background:transparent;color:var(--muted);border:0;border-radius:10px;padding:10px 4px;cursor:pointer}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 16px;border-bottom:1px solid var(--line);margin:0 -16px}
+nav.tabs button{font:600 .9rem var(--display);background:transparent;color:var(--muted);border:0;border-radius:10px;padding:10px 4px;cursor:pointer}
 nav.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 section.view{padding-top:16px}
@@ -86,6 +86,37 @@ a{color:var(--accent)}
 .prose ul{padding-left:1.1em}
 .prose li{margin:4px 0}
 .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 16px 12px;margin-bottom:12px}
+/* our notes, score and log */
+summary .tl{display:flex;flex-direction:column;min-width:0}
+summary .st{font-size:.82rem;color:var(--muted);font-weight:400}
+.ours{background:var(--accent-soft);border-radius:12px;padding:2px 12px 12px;margin:12px 0}
+.ours-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stars{display:flex}
+.star{font-size:1.55rem;line-height:1;background:none;border:0;color:var(--muted);opacity:.35;padding:4px 3px;cursor:pointer;min-width:34px;min-height:42px}
+.star.on{color:var(--thue);opacity:1}
+.btn.slim{flex:0 0 auto;padding:8px 14px;min-height:42px;font-size:.92rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.logform{background:var(--surface);border-radius:10px;padding:8px 12px 4px;margin-top:10px}
+.lf{display:block;font-size:.9rem;margin:6px 0}
+.lf input{display:block;width:100%;font:inherit;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+.recs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+ul.log{list-style:none;margin:8px 0 0;padding:0}
+ul.log li{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:.93rem}
+ul.log li:first-child{border-top:0}
+.del{background:none;border:0;color:var(--muted);font:600 .82rem var(--display);cursor:pointer;padding:4px 6px;flex:none;min-height:32px}
+.del.armed{color:var(--bring)}
+.more{background:none;border:0;color:var(--accent);font:600 .85rem var(--display);cursor:pointer;padding:6px 0}
+.notearea{display:block;width:100%;min-height:3.4em;font:inherit;font-size:1rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin-top:10px;resize:vertical}
+.saved{font-size:.8rem;color:var(--muted);min-height:1.2em;margin:2px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row .count{margin:6px 0}
+.sortl{font-size:.85rem;color:var(--muted)}
+.sortl select{font:inherit;font-size:1rem;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin-left:4px}
+.hrow{display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.hd{font:600 .85rem var(--display);color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.hn{font-weight:700;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.box input[type=date]{font:inherit;font-size:1rem;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.box .actions{margin-top:8px}
 </style>
 </head>
 <body>
@@ -96,15 +127,18 @@ a{color:var(--accent)}
   </header>
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-view="rec">Retter</button>
+    <button role="tab" aria-selected="false" data-view="his">Historik</button>
     <button role="tab" aria-selected="false" data-view="bar">Bærere</button>
     <button role="tab" aria-selected="false" data-view="not">Noter</button>
   </nav>
   <section class="view" id="v-rec">
     <input class="search" id="q" type="search" placeholder="Søg på ret eller ingrediens" aria-label="Søg på ret eller ingrediens" autocomplete="off">
     <div class="chips" id="chips"></div>
-    <p class="count" id="count"></p>
+    <div class="row"><p class="count" id="count"></p>
+      <label class="sortl">Sortér <select id="sort"><option value="num">Nummer</option><option value="last">Længst siden</option><option value="score">Bedste score</option></select></label></div>
     <div id="list"></div>
   </section>
+  <section class="view" id="v-his" hidden></section>
   <section class="view" id="v-bar" hidden></section>
   <section class="view prose" id="v-not" hidden></section>
 </div>
@@ -139,7 +173,7 @@ $("#sub").textContent=`${BOOK.dishes.length} retter · Madbogen v${ver} · revid
 /* ---------- tabs ---------- */
 function showView(v){
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v?"true":"false"));
-  ["rec","bar","not"].forEach(k=>{$("#v-"+k).hidden=(k!==v)});
+  ["rec","his","bar","not"].forEach(k=>{$("#v-"+k).hidden=(k!==v)});
   try{localStorage.setItem("mb-view",v)}catch(e){}
 }
 document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{showView(b.dataset.view);window.scrollTo(0,0)}));
@@ -158,11 +192,131 @@ async function copyText(txt,box){
   return false;
 }
 
+/* ---------- our notes, score and log, kept in this browser ---------- */
+const SKEY="mb-noter";
+let canStore=true;
+const blank=()=>({v:1,birth:"",dishes:{},deleted:[]});
+let S=(()=>{try{const raw=localStorage.getItem(SKEY);return Object.assign(blank(),raw?JSON.parse(raw):{})}catch(e){canStore=false;return blank()}})();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+function save(){
+  try{localStorage.setItem(SKEY,JSON.stringify(S));canStore=true}catch(e){canStore=false}
+  refreshAll();
+}
+const dd=n=>S.dishes[n]||(S.dishes[n]={score:0,note:"",upd:0,log:[]});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
+const pd=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const MSHORT=["jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
+function fmtDate(s,year){const d=pd(s);if(year==null)year=d.getFullYear()!==new Date().getFullYear();return `${d.getDate()}. ${MSHORT[d.getMonth()]}${year?" "+d.getFullYear():""}`}
+function ageText(birth,date){
+  if(!isDate(birth||"")||!isDate(date||"")||date<birth)return "";
+  const b=pd(birth),d=pd(date);
+  let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth();
+  if(d.getDate()<b.getDate())m--;
+  const anchor=new Date(b.getFullYear(),b.getMonth()+m,b.getDate());
+  const w=Math.floor(Math.round((d-anchor)/864e5)/7);
+  const uger=k=>k===1?"1 uge":`${k} uger`;
+  if(m<1)return uger(Math.floor(Math.round((d-b)/864e5)/7));
+  if(m<24)return `${m} mdr.`+(w>0?` og ${uger(w)}`:"");
+  return `${Math.floor(m/12)} år`+(m%12?` og ${m%12} mdr.`:"");
+}
+const REC=[["elskede","Elskede den"],["godt","Spiste godt"],["lidt","Smagte lidt"],["nej","Ville ikke"]];
+const recLabel=k=>{const r=REC.find(x=>x[0]===k);return r?r[1]:""};
+const lastDate=n=>((S.dishes[n]||{}).log||[]).reduce((a,e)=>e.date>a?e.date:a,"");
+function statusText(n){
+  const x=S.dishes[n];if(!x)return "";
+  const bits=[];
+  if(x.score)bits.push("★".repeat(x.score)+"☆".repeat(5-x.score));
+  const k=x.log.length;
+  if(k)bits.push((k===1?"fået 1 gang":`fået ${k} gange`)+", sidst "+fmtDate(lastDate(n)));
+  return bits.join(" · ");
+}
+
+function notesPanel(d,det){
+  const n=String(d.n);
+  const box=el("div","ours");
+  box.appendChild(el("h3",null,"Vores noter"));
+  const top=el("div","ours-top");
+  const stars=el("div","stars");stars.setAttribute("role","group");stars.setAttribute("aria-label","Vores score");
+  const sb=[];
+  for(let i=1;i<=5;i++){
+    const s=el("button","star","★");s.type="button";s.setAttribute("aria-label",`${i} af 5`);
+    s.addEventListener("click",()=>{const x=dd(n);x.score=x.score===i?0:i;x.upd=Date.now();save()});
+    stars.appendChild(s);sb.push(s);
+  }
+  const ate=el("button","btn slim","Vi har fået den");ate.type="button";
+  top.appendChild(stars);top.appendChild(ate);box.appendChild(top);
+
+  /* form for one meal */
+  const form=el("div","logform");form.hidden=true;
+  const fDate=el("label","lf","Dato");const di=document.createElement("input");di.type="date";fDate.appendChild(di);form.appendChild(fDate);
+  form.appendChild(el("p","label","Hvordan tog babyen imod den?"));
+  const recs=el("div","recs");let rec="";
+  REC.forEach(([k,lab])=>{const c=el("button","chip",lab);c.type="button";c.setAttribute("aria-pressed","false");
+    c.addEventListener("click",()=>{rec=rec===k?"":k;recs.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c&&rec?"true":"false"))});recs.appendChild(c)});
+  form.appendChild(recs);
+  const fNote=el("label","lf","Note til måltidet");const ni=document.createElement("input");ni.type="text";ni.placeholder="Fx spiste mest kartoflerne";fNote.appendChild(ni);form.appendChild(fNote);
+  const fa=el("div","actions");
+  const ok=el("button","btn primary","Gem");ok.type="button";
+  const no=el("button","btn","Annullér");no.type="button";
+  fa.appendChild(ok);fa.appendChild(no);form.appendChild(fa);
+  box.appendChild(form);
+  function openForm(){di.value=todayStr();rec="";ni.value="";recs.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));form.hidden=false;ate.hidden=true;di.focus()}
+  function closeForm(){form.hidden=true;ate.hidden=false}
+  ate.addEventListener("click",openForm);
+  no.addEventListener("click",closeForm);
+  ok.addEventListener("click",()=>{
+    const date=isDate(di.value)?di.value:todayStr();
+    dd(n).log.push({id:uid(),date,rec,note:ni.value.trim(),upd:Date.now()});
+    closeForm();save();
+  });
+
+  /* earlier meals */
+  const ul=el("ul","log");box.appendChild(ul);
+  const more=el("button","more");more.type="button";more.hidden=true;box.appendChild(more);
+  let showAll=false;
+  more.addEventListener("click",()=>{showAll=!showAll;paint()});
+
+  /* free note about the dish */
+  const ta=document.createElement("textarea");ta.className="notearea";ta.placeholder="Noter til retten, fx hvad vi vil gøre anderledes næste gang";
+  ta.setAttribute("aria-label","Noter til retten");
+  const saved=el("p","saved");
+  let t=null;
+  ta.addEventListener("input",()=>{clearTimeout(t);saved.textContent="";t=setTimeout(()=>{const x=dd(n);x.note=ta.value;x.upd=Date.now();save();saved.textContent=canStore?"Gemt":"Kunne ikke gemme på denne telefon"},500)});
+  box.appendChild(ta);box.appendChild(saved);
+
+  function paint(){
+    const x=S.dishes[n]||{score:0,note:"",log:[]};
+    sb.forEach((s,i)=>{s.classList.toggle("on",i<x.score);s.setAttribute("aria-pressed",i<x.score?"true":"false")});
+    if(document.activeElement!==ta)ta.value=x.note||"";
+    const log=[...x.log].sort((a,b)=>b.date.localeCompare(a.date)||(b.upd||0)-(a.upd||0));
+    ul.innerHTML="";
+    (showAll?log:log.slice(0,3)).forEach(e=>{
+      const li=el("li");
+      const info=[fmtDate(e.date,true),ageText(S.birth,e.date),recLabel(e.rec)].filter(Boolean).join(" · ");
+      const txt=el("div",null,`<div>${esc(info)}</div>`+(e.note?`<div class="small">${esc(e.note)}</div>`:""));
+      const del=el("button","del","Slet");del.type="button";del.setAttribute("aria-label","Slet måltidet "+fmtDate(e.date,true));
+      let armed=null;
+      del.addEventListener("click",()=>{
+        if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="Slet nu";armed=setTimeout(()=>{del.classList.remove("armed");del.textContent="Slet"},3000);return}
+        clearTimeout(armed);const xx=dd(n);xx.log=xx.log.filter(z=>z.id!==e.id);S.deleted.push(e.id);save();
+      });
+      li.appendChild(txt);li.appendChild(del);ul.appendChild(li);
+    });
+    more.hidden=log.length<=3;
+    more.textContent=showAll?"Vis færre":`Vis alle ${log.length}`;
+  }
+  det._paint=paint;
+  return box;
+}
+
 /* ---------- dish cards ---------- */
 function card(d){
   const det=el("details","rec");det.id="r"+d.n;
   const pat=d.pattern?`<span class="pat">${d.pattern}</span>`:"";
-  det.appendChild(el("summary",null,`<span class="t"><span class="n">${d.n}.</span> ${esc(d.t)}</span>${pat}`));
+  det.appendChild(el("summary",null,`<span class="tl"><span class="t"><span class="n">${d.n}.</span> ${esc(d.t)}</span><span class="st" hidden></span></span>${pat}`));
   const b=el("div","recbody");
   d.desc.forEach(p=>b.appendChild(el("p","desc",md(p))));
   const metaBits=d.meta.map(plain);
@@ -170,6 +324,7 @@ function card(d){
   if(metaBits.length)b.appendChild(el("p","meta",esc(metaBits.join(" · "))));
   d.notes.filter(n=>!n[0]).forEach(n=>b.appendChild(el("p","small",md(n[1]))));
   if(d.missing)b.appendChild(el("p","warn","Mængderne mangler i Madbogen. Se dem i originalopskriften."));
+  b.appendChild(notesPanel(d,det));
 
   /* ingredients with tick boxes */
   const checks=[];
@@ -221,6 +376,7 @@ function card(d){
   det.appendChild(b);
   det._search=norm([d.n,d.t,...d.desc,...d.groups.flatMap(g=>g.items)].join(" "));
   det._pattern=d.pattern||"-";
+  det._n=d.n;
   return det;
 }
 
@@ -248,6 +404,113 @@ function apply(){
 $("#q").addEventListener("input",apply);
 apply();
 
+/* sorting */
+const sortSel=$("#sort");
+function applySort(){
+  const k=sortSel.value;const arr=[...cards];
+  if(k==="last")arr.sort((a,b)=>(lastDate(a._n)||"0").localeCompare(lastDate(b._n)||"0")||a._n-b._n);
+  else if(k==="score")arr.sort((a,b)=>((S.dishes[b._n]||{}).score||0)-((S.dishes[a._n]||{}).score||0)||a._n-b._n);
+  else arr.sort((a,b)=>a._n-b._n);
+  arr.forEach(c=>list.insertBefore(c,empty));
+}
+sortSel.addEventListener("change",()=>{applySort();try{localStorage.setItem("mb-sort",sortSel.value)}catch(e){}});
+try{const v=localStorage.getItem("mb-sort");if(v&&["num","last","score"].includes(v)){sortSel.value=v;applySort()}}catch(e){}
+
+function openDish(n){
+  const d=document.getElementById("r"+n);if(!d)return;
+  if(d.hidden){$("#q").value="";fPat="*";chips.querySelectorAll(".chip").forEach((x,i)=>x.setAttribute("aria-pressed",i===0?"true":"false"));apply()}
+  showView("rec");d.open=true;d.scrollIntoView({block:"start"});
+}
+
+/* ---------- historik, birth date and backup ---------- */
+const MLONG=["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
+function mergeIn(o){
+  if(!o||typeof o!=="object"||!o.dishes||typeof o.dishes!=="object")throw new Error("format");
+  const valid=new Set(BOOK.dishes.map(d=>String(d.n)));
+  const del=new Set([...(S.deleted||[]),...(Array.isArray(o.deleted)?o.deleted.map(String):[])]);
+  if(!S.birth&&isDate(String(o.birth||"")))S.birth=String(o.birth);
+  let added=0;
+  Object.entries(o.dishes).forEach(([n,x])=>{
+    if(!valid.has(n)||!x||typeof x!=="object")return;
+    const a=dd(n);
+    if((+x.upd||0)>(a.upd||0)){const sc=Math.round(+x.score||0);a.score=sc>=0&&sc<=5?sc:0;a.note=String(x.note||"");a.upd=+x.upd||0}
+    const ids=new Set(a.log.map(e=>e.id));
+    (Array.isArray(x.log)?x.log:[]).forEach(e=>{
+      if(!e||!e.id||!isDate(String(e.date))||ids.has(String(e.id)))return;
+      a.log.push({id:String(e.id),date:String(e.date),rec:REC.some(r=>r[0]===e.rec)?e.rec:"",note:String(e.note||""),upd:+e.upd||0});added++;
+    });
+  });
+  Object.values(S.dishes).forEach(a=>{a.log=a.log.filter(e=>!del.has(e.id))});
+  S.deleted=[...del];
+  return added;
+}
+function renderHistory(){
+  const v=$("#v-his");v.innerHTML="";
+  const all=[];
+  Object.entries(S.dishes).forEach(([n,x])=>(x.log||[]).forEach(e=>all.push(Object.assign({n:+n},e))));
+  all.sort((a,b)=>b.date.localeCompare(a.date)||(b.upd||0)-(a.upd||0));
+  if(!S.birth)v.appendChild(el("p","warn","Skriv babyens fødselsdato nederst på siden, så vises alderen ved hvert måltid."));
+  if(!canStore)v.appendChild(el("p","warn","Browseren vil ikke gemme noter. Er privat browsing slået til?"));
+  v.appendChild(el("p","count",all.length?(all.length===1?"1 måltid logget":`${all.length} måltider logget`):""));
+  if(!all.length)v.appendChild(el("p","empty","Ingen måltider endnu. Åbn en ret og tryk på Vi har fået den."));
+  const byN=Object.fromEntries(BOOK.dishes.map(d=>[d.n,d]));
+  let month="";
+  all.forEach(e=>{
+    const d=byN[e.n];if(!d)return;
+    if(e.date.slice(0,7)!==month){month=e.date.slice(0,7);const dt=pd(e.date);v.appendChild(el("h3",null,`${MLONG[dt.getMonth()]} ${dt.getFullYear()}`))}
+    const row=el("div","hrow");
+    row.appendChild(el("span","hd",esc(fmtDate(e.date,false))));
+    const info=[ageText(S.birth,e.date),recLabel(e.rec)].filter(Boolean).join(" · ");
+    const c=el("div",null,`<a class="hn" href="#r${d.n}">${d.n}. ${esc(d.t)}</a>`+(info?`<div class="small">${esc(info)}</div>`:"")+(e.note?`<div class="small">${esc(e.note)}</div>`:""));
+    c.querySelector("a").addEventListener("click",ev=>{ev.preventDefault();openDish(d.n)});
+    row.appendChild(c);v.appendChild(row);
+  });
+
+  /* birth date */
+  const bx=el("div","box");
+  bx.innerHTML=`<h3>Babyens fødselsdato</h3><p class="small">Bruges til at regne alderen ud ved hvert måltid. Den gemmes kun i browseren, ikke på den offentlige side.</p>`;
+  const bi=document.createElement("input");bi.type="date";bi.value=S.birth||"";bi.setAttribute("aria-label","Babyens fødselsdato");
+  bi.addEventListener("change",()=>{S.birth=isDate(bi.value)?bi.value:"";save()});
+  bx.appendChild(bi);v.appendChild(el("h2",null,"Indstillinger"));v.appendChild(bx);
+
+  /* backup */
+  const kb=el("div","box");
+  kb.innerHTML=`<h3>Backup</h3><p class="small">Noterne gemmes kun i browseren på denne telefon. Safari kan slette data fra sider, man ikke har åbnet i en uge, så læg siden på hjemmeskærmen og tag en backup en gang imellem. En backup kan også flytte noterne til en anden telefon. Når I indlæser en backup, bliver den lagt sammen med det, der allerede er her.</p>`;
+  const row=el("div","actions");
+  const dl=el("button","btn","Download backup");dl.type="button";
+  const cp=el("button","btn","Kopiér backup");cp.type="button";
+  row.appendChild(dl);row.appendChild(cp);kb.appendChild(row);
+  const fl=el("label","lf","Indlæs backup fra fil");const fi=document.createElement("input");fi.type="file";fi.accept=".json,application/json,text/plain";fl.appendChild(fi);kb.appendChild(fl);
+  const pdet=el("details");pdet.appendChild(el("summary","small","Indsæt backup som tekst"));
+  const pta=document.createElement("textarea");pta.className="notearea";pta.setAttribute("aria-label","Backup som tekst");
+  const pbtn=el("button","btn","Indlæs teksten");pbtn.type="button";
+  pdet.appendChild(pta);const pr=el("div","actions");pr.appendChild(pbtn);pdet.appendChild(pr);kb.appendChild(pdet);
+  const msg=el("p","saved");kb.appendChild(msg);
+  const cbox=document.createElement("textarea");cbox.className="copybox";cbox.hidden=true;cbox.setAttribute("aria-label","Backup til at kopiere");kb.appendChild(cbox);
+  v.appendChild(kb);
+  const dump=()=>JSON.stringify(S);
+  dl.addEventListener("click",()=>{
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));a.download=`madbogen noter ${todayStr()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg.textContent="Backup hentet"}
+    catch(e){msg.textContent="Download virker ikke her. Brug Kopiér backup."}
+  });
+  cp.addEventListener("click",async()=>{const ok=await copyText(dump(),cbox);msg.textContent=ok?"Backup kopieret. Gem teksten et sikkert sted.":"Markér og kopiér teksten herunder."});
+  function load(txt){
+    let t;
+    try{const k=mergeIn(JSON.parse(txt));save();t=k===1?"Backup indlæst: 1 nyt måltid.":`Backup indlæst: ${k} nye måltider.`}
+    catch(e){t="Det ligner ikke en backup fra Madbogen."}
+    const nm=$("#v-his .saved");if(nm)nm.textContent=t;
+  }
+  fi.addEventListener("change",()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>load(String(r.result));r.readAsText(f)});
+  pbtn.addEventListener("click",()=>load(pta.value));
+}
+function refreshAll(){
+  cards.forEach(c=>{const st=c.querySelector(".st");st.textContent=statusText(c._n);st.hidden=!st.textContent;if(c._paint)c._paint()});
+  const keepMsg=$("#v-his .saved");const m=keepMsg?keepMsg.textContent:"";
+  renderHistory();
+  if(m){const nm=$("#v-his .box .saved");if(nm)nm.textContent=m}
+}
+refreshAll();
+
 /* ---------- bærere ---------- */
 (function(){
   const v=$("#v-bar");
@@ -267,7 +530,7 @@ apply();
 $("#v-not").innerHTML=BOOK.notesHtml;
 
 /* ---------- start state ---------- */
-try{const v=localStorage.getItem("mb-view");if(v&&["rec","bar","not"].includes(v))showView(v)}catch(e){}
+try{const v=localStorage.getItem("mb-view");if(v&&["rec","his","bar","not"].includes(v))showView(v)}catch(e){}
 function openFromHash(){
   const id=location.hash.slice(1);const d=document.getElementById(id);
   if(d&&d.tagName==="DETAILS"&&d.classList.contains("rec")&&id.startsWith("r")){showView("rec");d.open=true;d.scrollIntoView({block:"start"})}
